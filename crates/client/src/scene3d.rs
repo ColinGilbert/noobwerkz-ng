@@ -1,5 +1,5 @@
 use crate::terrain_model_node::TerrainModel3DNode;
-use crate::{asset_manager::AssetManager, resource::load_3d_model_from_serialized};
+use crate::{asset_manager::AssetManager};
 // This is where our game world resides.
 use crate::ecs::*;
 #[allow(unused)]
@@ -264,7 +264,7 @@ impl Scene3D {
             .materials
             .push(serialized_navmesh_material);
         let path = PathBuf::new();
-        let model = load_3d_model_from_serialized(
+        let model_idx = asset_mgr.load_3d_model_from_serialized(
             &mut serialized_navmesh_model,
             &default_material,
             &path,
@@ -273,11 +273,11 @@ impl Scene3D {
             texture_layout,
         );
 
-        if model.is_none() {
-            println!("Could not load model for navmesh...")
+        if model_idx.is_err() {
+            println!("Could not load model for navmesh");
         }
 
-        asset_mgr.models.push(model.unwrap());
+        // asset_mgr.models.push(model.unwrap());
         let mut instances = Instances::new();
         instances.push(Instance3D {
             position: glam::Vec3::ZERO,
@@ -286,7 +286,7 @@ impl Scene3D {
         });
 
         self.navmesh_model_node = Some(Model3DNode::new(
-            Model3DIndex::new(asset_mgr.models.len() - 1),
+            model_idx.unwrap(),
             instances,
         ));
     }

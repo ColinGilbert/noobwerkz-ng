@@ -1,4 +1,3 @@
-use std::path::PathBuf;
 use noobwerkz_client::camera3d::*;
 use noobwerkz_client::glam;
 use noobwerkz_client::glam::Vec3;
@@ -10,6 +9,7 @@ use noobwerkz_client::model3d_node::*;
 use noobwerkz_client::scene3d::*;
 use noobwerkz_client::simple_particles::ParticleEffect;
 use noobwerkz_client::user_context::UserContext;
+use std::path::PathBuf;
 // use noobwerkz_shared::noise::*;
 // use noobwerkz_shared::serialized_model3d::SerializedMesh3D;
 use noobwerkz_shared::shapes::*;
@@ -369,7 +369,7 @@ pub fn user_setup(
         &gfx_ctx.texture_bind_group_layout,
     );
 
-        u.scenes[current_scene].add_terrain(
+    u.scenes[current_scene].add_terrain(
         Shape3D::Cuboid(10.0, 5.0, 10.0),
         Vec3::ZERO,
         glam::Quat::IDENTITY,
@@ -380,7 +380,6 @@ pub fn user_setup(
         &PathBuf::new(),
         &gfx_ctx.texture_bind_group_layout,
     );
-
 
     u.scenes[current_scene].build_navmesh(
         &mut u.asset_mgr,

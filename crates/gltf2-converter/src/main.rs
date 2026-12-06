@@ -165,7 +165,7 @@ fn run(input_path: &str, output_path: &str) {
     }
     for mat in document.materials() {
         let mut serialized_material = SerializedModelMaterial::new();
-        println!("ModelMaterial name: {} ", mat.name().unwrap_or_default());
+        println!("Model material name: {} ", mat.name().unwrap_or_default());
 
         serialized_material.base_colour = mat.pbr_metallic_roughness().base_color_factor();
         serialized_material.metallic = mat.pbr_metallic_roughness().metallic_factor();
