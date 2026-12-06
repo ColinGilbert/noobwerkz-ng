@@ -1,13 +1,12 @@
 use std::collections::HashMap;
 
-pub enum KeyboardDrivenEvent {
+pub enum GameEvent {
     CameraBack,
     CameraForward,
     CameraLeft,
     CameraRight,
-    
 }
 
 pub struct EventsContext {
-    pub keybindings: HashMap<winit::keyboard::KeyCode, KeyboardDrivenEvent>,
+    pub keybindings: HashMap<winit::keyboard::KeyCode, GameEvent>,
 }

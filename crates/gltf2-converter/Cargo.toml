@@ -9,5 +9,5 @@ anyhow = { workspace = true }
 glam = { workspace = true }
 clap = { workspace = true }
 prost = { workspace = true }
-gltf = {version = "1.4.1", features = ["utils"] }
 coacd = { workspace = true}
+gltf = {version = "1.4.1", features = ["utils"] }

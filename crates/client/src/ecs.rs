@@ -36,7 +36,7 @@ pub struct CharacterEntity {
     pub orientation: OrientationComponent,
     pub speed: SpeedComponent,
     pub path: PathComponent,
-    pub character_component: CharacterComponent, // SOmetimes we need to filter on this
+    pub character_component: CharacterComponent, // Sometimes we need to filter on this
 }
 
 
