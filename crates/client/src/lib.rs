@@ -30,7 +30,6 @@ pub mod terrain_model;
 pub mod terrain_model_node;
 pub mod prop3d;
 pub mod building3d;
-pub mod scenery3d;
 
 pub use bytemuck as bytemuck;
 pub use egui as egui;

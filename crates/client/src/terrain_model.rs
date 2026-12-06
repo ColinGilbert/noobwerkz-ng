@@ -46,7 +46,6 @@ impl Vertex for TerrainModel3DVertex {
     }
 }
 
-
 pub struct TerrainModel3D {
 pub meshes: TexturedMeshes<TexturedMesh3D>,
     pub materials: ModelMaterials<ModelMaterial>,

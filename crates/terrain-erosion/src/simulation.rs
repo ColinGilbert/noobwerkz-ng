@@ -1,7 +1,7 @@
 use std::thread;
 
 use glam::FloatExt;
-use noobwerkz_shared::grid2d::Grid2D;
+use crate::grid2d::Grid2D;
 use rand::distr::Distribution;
 
 const L_X: f32 = 1.0;

@@ -114,7 +114,6 @@ impl Texture {
         texture_bind_group_layout: &BindGroupLayout,
         raw_bytes: Option<RawTextureBytes>,
     ) -> Result<Self> {
-        //println!("Loading {} from memory", label);
         if raw_bytes.is_none() {
             let img = image::load_from_memory(bytes)?;
             Self::from_image(
@@ -147,9 +146,7 @@ impl Texture {
         is_normal_map: bool,
         texture_bind_group_layout: &BindGroupLayout,
     ) -> Result<Self> {
-        // println!("Obtaining imge dimensions");
         let dimensions = img.dimensions();
-        // println!("Obtaining rgba8");
         let rgba = img.to_rgba8();
 
         let size = wgpu::Extent3d {

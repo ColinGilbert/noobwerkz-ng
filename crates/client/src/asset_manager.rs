@@ -32,8 +32,7 @@ pub struct AssetManager {
     pub skinned_models: SkinnedModels3D<SkinnedModel3D>,
     pub terrain_models: TerrainModels3D<TerrainModel3D>,
     pub textures: Textures<Texture>,
-    pub audio_clips: AudioClips<StaticSoundData>, // pub skeletons: Vec<Arc<ozz_animation_rs::Skeleton>>,
-                                                  // pub animations: Vec<Arc<ozz_animation_rs::Animation>>,
+    pub audio_clips: AudioClips<StaticSoundData>,
 }
 
 impl AssetManager {
@@ -52,8 +51,6 @@ impl AssetManager {
             terrain_models: TerrainModels3D::<TerrainModel3D>::new(),
             textures: Textures::new(),
             audio_clips: AudioClips::new(),
-            // skeletons: Vec::<Arc<ozz_animation_rs::Skeleton>>::new(),
-            // animations: Vec::<Arc<ozz_animation_rs::Animation>>::new(),
         }
     }
 
@@ -365,16 +362,18 @@ impl AssetManager {
                     full_path.push(p);
                 }
                 full_path.push(&m.diffuse_texture_path);
-                let diffuse_texture_result = futures::executor::block_on(load_texture(
+                let diffuse_pathname = full_path.clone().into_string().unwrap();
+                let diffuse_texture_result = self.load_texture_from_file(
                     &full_path,
+                    &diffuse_pathname,
                     false,
                     device,
                     queue,
                     texture_layout,
-                ));
+                );
                 match diffuse_texture_result {
                     Ok(value) => {
-                        diffuse_texture = value;
+                        diffuse_texture = self.textures[value].clone();
                     }
                     Err(value) => {
                         println!(
@@ -395,16 +394,18 @@ impl AssetManager {
                     full_path.push(p);
                 }
                 full_path.push(&m.normals_texture_path);
-                let normal_texture_result = futures::executor::block_on(load_texture(
+                let normals_filename = full_path.clone().into_string().unwrap();
+                let normal_texture_result = self.load_texture_from_file(
                     &full_path,
+                    &normals_filename,
                     true,
                     device,
                     queue,
                     texture_layout,
-                ));
+                );
                 match normal_texture_result {
                     Ok(value) => {
-                        normal_texture = value;
+                        normal_texture = self.textures[value].clone();
                     }
                     Err(value) => {
                         println!(
@@ -590,17 +591,19 @@ impl AssetManager {
                     path.push(p);
                 }
                 path.push(&m.diffuse_texture_path);
+                let diffuse_filename = path.clone().into_string().unwrap();
                 let diffuse_path = path.as_path();
-                let diffuse_texture_result = futures::executor::block_on(load_texture(
+                let diffuse_texture_result = self.load_texture_from_file(
                     &diffuse_path,
+                    &diffuse_filename,
                     false,
                     device,
                     queue,
                     texture_layout,
-                ));
+                );
                 match diffuse_texture_result {
                     Ok(value) => {
-                        diffuse_texture = value;
+                        diffuse_texture = self.textures[value].clone();
                     }
                     Err(value) => {
                         println!(
@@ -623,16 +626,18 @@ impl AssetManager {
                 }
                 path.push(&m.normals_texture_path);
                 println!("Normal texture path {:?}", path);
-                let normal_texture_result = futures::executor::block_on(load_texture(
+                let normals_filename = path.clone().into_string().unwrap();
+                let normal_texture_result = self.load_texture_from_file(
                     path.as_path(),
+                    &normals_filename,
                     true,
                     device,
                     queue,
                     texture_layout,
-                ));
+                );
                 match normal_texture_result {
                     Ok(value) => {
-                        normal_texture = value;
+                        normal_texture = self.textures[value].clone();
                     }
                     Err(value) => {
                         println!(
@@ -789,16 +794,18 @@ impl AssetManager {
                 }
                 path.push(&m.diffuse_texture_path);
                 let diffuse_path = path.as_path();
-                let diffuse_texture_result = futures::executor::block_on(load_texture(
+                let diffuse_pathname = path.clone().into_string().unwrap();
+                let diffuse_texture_result = self.load_texture_from_file(
                     &diffuse_path,
+                    &diffuse_pathname,
                     false,
                     device,
                     queue,
                     texture_layout,
-                ));
+                );
                 match diffuse_texture_result {
                     Ok(value) => {
-                        diffuse_texture = value;
+                        diffuse_texture = self.textures[value].clone();
                     }
                     Err(value) => {
                         println!(
@@ -821,16 +828,18 @@ impl AssetManager {
                 }
                 path.push(&m.normals_texture_path);
                 println!("Normal texture path {:?}", path);
-                let normal_texture_result = futures::executor::block_on(load_texture(
+                let normals_pathname = path.clone().into_string().unwrap();
+                let normal_texture_result = self.load_texture_from_file(
                     path.as_path(),
+                    &normals_pathname,
                     true,
                     device,
                     queue,
                     texture_layout,
-                ));
+                );
                 match normal_texture_result {
                     Ok(value) => {
-                        normal_texture = value;
+                        normal_texture = self.textures[value].clone();
                     }
                     Err(value) => {
                         println!(
@@ -865,31 +874,38 @@ impl AssetManager {
         anyhow::Result::Ok(index_results)
     }
 
-    // pub fn load_texture_from_file(
-    //     &mut self,
-    //     filepath: &Path,
-    //     name: &str,
-    //     is_normal_map: bool,
-    //     device: &wgpu::Device,
-    //     queue: &wgpu::Queue,
-    // ) -> anyhow::Result<usize> {
-    //     let tex = futures::executor::block_on(load_texture(filepath, is_normal_map, device, queue));
-    //     match tex {
-    //         anyhow::Result::Ok(val) => {
-    //             self.textures.push(val);
-    //             let idx = self.textures.len() - 1;
-    //             self.texture_names.insert(idx, name.to_owned());
-    //             self.textures_by_name.insert(name.to_owned(), idx);
-    //             return anyhow::Result::Ok(idx);
-    //         }
-    //         Err(msg) => {
-    //             return anyhow::Result::Err(anyhow!(format!(
-    //                 "Could not load texture file {}",
-    //                 msg
-    //             )));
-    //         }
-    //     }
-    // }
+    // Deduplicates based on name
+    pub fn load_texture_from_file(
+        &mut self,
+        filepath: &Path,
+        name: &String,
+        is_normal_map: bool,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        texture_bind_group_layout: &wgpu::BindGroupLayout,
+    ) -> anyhow::Result<TextureIndex> {
+        let results = self.textures_by_name.get(name);
+        if results.is_none() {
+        let tex = futures::executor::block_on(load_texture(filepath, is_normal_map, device, queue, texture_bind_group_layout));
+        match tex {
+            anyhow::Result::Ok(val) => {
+                self.textures.push(val);
+                let idx = TextureIndex::new(self.textures.len() - 1);
+                self.texture_names.insert(idx, name.to_owned());
+                self.textures_by_name.insert(name.to_owned(), idx);
+                return anyhow::Result::Ok(idx);
+            }
+            Err(msg) => {
+                return anyhow::Result::Err(anyhow!(format!(
+                    "Could not load texture file {}",
+                    msg
+                )));
+            }
+        }
+    } else { // if we actually have a texture
+        Ok(*results.unwrap())
+    }
+    }
 
     pub fn load_audio_clip_from_file(
         &mut self,
@@ -910,6 +926,16 @@ impl AssetManager {
             }
         }
     }
+
+
+     pub fn get_texture_by_name(&self, name: &String) -> anyhow::Result<Texture> {
+        if self.textures_by_name.contains_key(name) {
+            let key = self.textures_by_name[name];
+            return anyhow::Result::Ok(self.textures[key].clone())
+        }
+        anyhow::Result::Err(anyhow!(format!("Could not find texture {}", name)))
+    }
+
 
     // pub fn load_skeleton_from_file(
     //     &mut self,

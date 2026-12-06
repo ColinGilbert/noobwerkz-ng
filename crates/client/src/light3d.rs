@@ -53,12 +53,11 @@ impl Light3DContext {
 
 pub struct Light3DUniform {
     pub position: [f32; 3],
-    point_light_intensity: f32,
-    // Due to uniforms requiring 16 byte (4 float) spacing, we need to use a padding field here
+    pub point_light_intensity: f32,
     pub color: [f32; 3],
-    ambient_light_intensity: f32,
+    pub ambient_light_intensity: f32,
     pub direction: [f32; 3],
-    directional_light_intensity: f32,
+    pub directional_light_intensity: f32,
 }
 
 impl Light3DUniform {
