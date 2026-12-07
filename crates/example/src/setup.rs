@@ -9,6 +9,8 @@ use noobwerkz_client::model3d_node::*;
 use noobwerkz_client::scene3d::*;
 use noobwerkz_client::simple_particles::ParticleEffect;
 use noobwerkz_client::user_context::UserContext;
+// use noobwerkz_shared::serialized_model3d::*;
+use std::fs;
 use std::path::PathBuf;
 // use noobwerkz_shared::noise::*;
 // use noobwerkz_shared::serialized_model3d::SerializedMesh3D;
@@ -267,6 +269,30 @@ pub fn user_setup(
             );
         }
     }
+
+    let mut buildings_path = path.clone();
+    buildings_path.push("building_models");
+
+    
+    if !buildings_path.exists() {
+        println!("Buildings path must exist");
+    }
+    if !buildings_path.is_dir() {
+        println!("Building path must be a directory");
+    }
+
+    for entry in fs::read_dir(buildings_path).unwrap() {
+        let building_piece_filepath = entry.unwrap().path();
+        println!("File name: {}", building_piece_filepath.clone().into_string().unwrap());
+        if building_piece_filepath.extension().is_some() {
+            if building_piece_filepath.extension().unwrap() == "bin"
+            {
+                let _building_idx = u.asset_mgr.load_protobuf_3d_model_from_file(&building_piece_filepath, building_piece_filepath.file_stem().unwrap().to_str().unwrap(), &mut gfx_ctx.device, &mut gfx_ctx.queue, &gfx_ctx.debug_material, &gfx_ctx.texture_bind_group_layout).unwrap();
+            }
+        }
+    }
+
+
     // let mut voxels = Vec::new();
     // voxels.push(glam::IVec3::new(0, 0, 0));
     // voxels.push(glam::IVec3::new(0, 1, 0));
@@ -388,4 +414,5 @@ pub fn user_setup(
         &gfx_ctx.debug_material,
         &gfx_ctx.texture_bind_group_layout,
     );
+    println!("Built navmesh!");
 }

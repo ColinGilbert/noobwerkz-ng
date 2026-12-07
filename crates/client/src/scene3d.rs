@@ -346,12 +346,12 @@ impl Scene3D {
             .terrain_bodies
             .insert(rigid_body_handle, recast_mesh);
 
-        let terrain_model = asset_mgr.load_serialized_terrain_3d_model_from_mem(
+        let terrain_model = asset_mgr.load_3d_terrain_model_from_serialized(
             &mut serialized_model.unwrap(),
+            default_material,
             &texture_filepath,
             device,
             queue,
-            default_material,
             texture_layout,
         );
         match terrain_model {

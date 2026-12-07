@@ -93,37 +93,6 @@ impl AssetManager {
         }
     }
 
-    pub fn load_protobuf_3d_model_from_mem(
-        &mut self,
-        serialized: SerializedModel3DProtobuf,
-        name: &str,
-        texture_filepath: &PathBuf,
-        device: &mut wgpu::Device,
-        queue: &mut wgpu::Queue,
-        default_material: &ModelMaterial,
-        texture_layout: &wgpu::BindGroupLayout,
-    ) -> anyhow::Result<Model3DIndex> {
-        let model = self.load_3d_model_from_protobuf(
-            serialized,
-            default_material,
-            &texture_filepath.as_path(),
-            device,
-            queue,
-            texture_layout,
-        );
-        match model {
-            Ok(val) => {
-                return anyhow::Result::Ok(val);
-            }
-            Err(err) => {
-                return anyhow::Result::Err(anyhow!(format!(
-                    "Could not load protobuf model {} from memory: {}",
-                    name, err
-                )));
-            }
-        }
-    }
-
     pub fn load_protobuf_skinned_3d_model_from_file(
         &mut self,
         filepath: &std::path::PathBuf,
@@ -161,93 +130,6 @@ impl AssetManager {
             None => Err(anyhow!(
                 "AssetManager: Could not load serialized 3D skinned model from file."
             )),
-        }
-    }
-
-    pub fn load_protobuf_terrain_3d_model_from_mem(
-        &mut self,
-        serialized: SerializedTerrainModel3DProtobuf,
-        texture_filepath: &PathBuf,
-        device: &mut wgpu::Device,
-        queue: &mut wgpu::Queue,
-        default_material: &ModelMaterial,
-        texture_layout: &wgpu::BindGroupLayout,
-    ) -> anyhow::Result<TerrainModel3DIndex> {
-        let model = self.load_3d_terrain_model_from_protobuf(
-            serialized,
-            default_material,
-            &texture_filepath.as_path(),
-            device,
-            queue,
-            texture_layout,
-        );
-        match model {
-            Ok(val) => {
-                return anyhow::Result::Ok(val);
-            }
-            Err(err) => {
-                return anyhow::Result::Err(anyhow!(format!(
-                    "Could not load terrain model from memory:, {}", err
-                )));
-            }
-        }
-    }
-
-    pub fn load_serialized_3d_model_from_mem(
-        &mut self,
-        serialized: &mut SerializedModel3D,
-        name: &str,
-        texture_filepath: &PathBuf,
-        device: &mut wgpu::Device,
-        queue: &mut wgpu::Queue,
-        default_material: &ModelMaterial,
-        texture_layout: &wgpu::BindGroupLayout,
-    ) -> anyhow::Result<Model3DIndex> {
-        let model = self.load_3d_model_from_serialized(
-            serialized,
-            default_material,
-            &texture_filepath.as_path(),
-            device,
-            queue,
-            texture_layout,
-        );
-        match model {
-            Ok(val) => {
-                return anyhow::Result::Ok(val);
-            }
-            Err(err) => {
-                return anyhow::Result::Err(anyhow!(format!(
-                    "Could not load model {} from memory: {}",
-                    name, err
-                )));
-            }
-        }
-    }
-
-    pub fn load_serialized_terrain_3d_model_from_mem(
-        &mut self,
-        serialized: &mut SerializedTerrainModel3D,
-        texture_filepath: &PathBuf,
-        device: &mut wgpu::Device,
-        queue: &mut wgpu::Queue,
-        default_material: &ModelMaterial,
-        texture_layout: &wgpu::BindGroupLayout,
-    ) -> anyhow::Result<TerrainModel3DIndex> {
-        let model = self.load_3d_terrain_model_from_serialized(
-            serialized,
-            default_material,
-            &texture_filepath.as_path(),
-            device,
-            queue,
-            texture_layout,
-        );
-        match model {
-            Ok(val) => {
-                return anyhow::Result::Ok(val);
-            }
-            Err(err) => {
-                return anyhow::Result::Err(anyhow!(format!("Could not load terrain model from memory: {}", err)));
-            }
         }
     }
 
@@ -550,10 +432,8 @@ impl AssetManager {
                 i += 1;
             }
 
-            //;
             calculate_tangents_and_bitangents(&mut verts, &indices);
 
-            // println!("Full path: {}", full_path);
             let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
                 label: Some(&format!("{:?} Vertex Buffer", m.name)),
                 contents: bytemuck::cast_slice(&verts),

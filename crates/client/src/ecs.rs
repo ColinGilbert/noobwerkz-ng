@@ -1,7 +1,9 @@
 #![allow(unused)]
+use crate::building3d::Building3D;
 use crate::ecs_components_common::*;
 use crate::index_types::*;
 use crate::scene3d::Characters3DContext;
+use noobwerkz_shared::index_types::SharedShapeIndex;
 use rapier3d::math::Orientation;
 use winit::dpi::Position;
 use zero_ecs::*;
@@ -39,8 +41,30 @@ pub struct CharacterEntity {
     pub character_component: CharacterComponent, // Sometimes we need to filter on this
 }
 
+#[derive(Default)]
+pub struct Model3DIndexComponent {
+    pub val: Model3DIndex,
+}
 
-ecs_world!(CharacterEntity);
+#[derive(Default)]
+pub struct SharedShapeIndexComponent {
+    pub val: SharedShapeIndex,
+}
+#[derive(Default)]
+pub struct BuildingComponent {
+    pub val: Building3D,
+}
+
+#[entity]
+#[derive(Default)]
+pub struct BuildingEntity {
+    pub building_component: BuildingComponent,
+    pub position: PositionComponent,
+    pub orientation: OrientationComponent,
+}
+
+
+ecs_world!(CharacterEntity, BuildingEntity);
 
 
 #[system_for_each(World)]
