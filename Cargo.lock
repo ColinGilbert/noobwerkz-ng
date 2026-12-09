@@ -3384,11 +3384,15 @@ version = "0.1.0"
 name = "noobwerkz-example"
 version = "0.1.0"
 dependencies = [
+ "binary-greedy-meshing",
  "image",
  "noobwerkz-client",
+ "noobwerkz-proto",
  "noobwerkz-shared",
  "noobwerkz-skeletal-animation",
+ "prost",
  "quick-noise",
+ "rapier3d",
 ]
 
 [[package]]

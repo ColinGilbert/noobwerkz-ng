@@ -143,7 +143,7 @@ fn traverse_node_recursive(
     }
 }
 
-fn run(input_path: &str, output_path: &str) {
+fn run(input_path: &str, output_path: &str, concavity_threshold: f32) {
     let (document, buffers, _images) = gltf::import(input_path).unwrap();
     let mut scenes = document.scenes();
     let scene = scenes.next().unwrap();
@@ -496,7 +496,7 @@ fn run(input_path: &str, output_path: &str) {
 
     // We now put in the hulls
     let coacd = Coacd {
-        parameters: CoacdParaneters::new(0.03),
+        parameters: CoacdParaneters::new(concavity_threshold),
     };
 
 
@@ -611,9 +611,11 @@ fn extract_matrices_from_accessor(
 struct Args {
     pub input: String,
     pub output: String,
+    #[arg(short, long, default_value_t = 0.03)]
+    pub concavity_threshold: f32,
 }
 
 fn main() {
     let args = Args::parse();
-    run(args.input.as_str(), args.output.as_str());
+    run(args.input.as_str(), args.output.as_str(), args.concavity_threshold);
 }

@@ -505,7 +505,7 @@ impl AssetManager {
                     path.push(p);
                 }
                 path.push(&m.normals_texture_path);
-                println!("Normal texture path {:?}", path);
+                // println!("Normal texture path {:?}", path);
                 let normals_filename = path.clone().into_string().unwrap();
                 let normal_texture_result = self.load_texture_from_file(
                     path.as_path(),
@@ -707,7 +707,7 @@ impl AssetManager {
                     path.push(p);
                 }
                 path.push(&m.normals_texture_path);
-                println!("Normal texture path {:?}", path);
+                // println!("Normal texture path {:?}", path);
                 let normals_pathname = path.clone().into_string().unwrap();
                 let normal_texture_result = self.load_texture_from_file(
                     path.as_path(),

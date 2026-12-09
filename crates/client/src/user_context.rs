@@ -1,12 +1,13 @@
 use std::{collections::HashMap, path::PathBuf};
 
 use crate::{
-    asset_manager::*, index_types::*, instance3d::Instance3D, model_material::ModelMaterial,
-    scene3d::*,
+    asset_manager::*, building3d::Building3DPieceBlueprint, index_types::*, instance3d::Instance3D,
+    model_material::ModelMaterial, scene3d::*,
 };
 
 use noobwerkz_shared::{
-    index_types::*, shapes::{Shape3D, to_shared_shape},
+    index_types::*,
+    shapes::{Shape3D, to_shared_shape},
 };
 
 use kira::{AudioManager, AudioManagerSettings, DefaultBackend};
@@ -22,6 +23,9 @@ pub struct UserContext {
     pub shapes_by_name: HashMap<String, SharedShapeIndex>,
     pub shape_names: HashMap<SharedShapeIndex, String>,
     pub names_to_textures: HashMap<String, TextureIndex>,
+    pub building_piece_blueprints: Building3DPieceBlueprints<Building3DPieceBlueprint>,
+    pub building_pieces_by_name: HashMap<String, Building3DPieceBlueprintIndex>,
+    pub building_pieces_names: HashMap<Building3DPieceBlueprintIndex, String>,
     pub time_elapsed: u128, // TODO: Replace with web_time::Duration??
 }
 
@@ -46,6 +50,9 @@ impl UserContext {
             shapes_by_name: HashMap::new(),
             shape_names: HashMap::new(),
             names_to_textures: HashMap::new(),
+            building_piece_blueprints: Building3DPieceBlueprints::new(),
+            building_pieces_by_name: HashMap::new(),
+            building_pieces_names: HashMap::new(),
             audio_mgr,
             time_elapsed: 0,
         }

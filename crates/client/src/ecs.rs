@@ -63,9 +63,7 @@ pub struct BuildingEntity {
     pub orientation: OrientationComponent,
 }
 
-
 ecs_world!(CharacterEntity, BuildingEntity);
-
 
 #[system_for_each(World)]
 fn update_positions(

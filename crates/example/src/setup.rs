@@ -1,3 +1,4 @@
+use noobwerkz_client::building3d::Building3DPieceBlueprint;
 use noobwerkz_client::camera3d::*;
 use noobwerkz_client::glam;
 use noobwerkz_client::glam::Vec3;
@@ -9,15 +10,19 @@ use noobwerkz_client::model3d_node::*;
 use noobwerkz_client::scene3d::*;
 use noobwerkz_client::simple_particles::ParticleEffect;
 use noobwerkz_client::user_context::UserContext;
+use noobwerkz_shared::serialized_model3d::SerializedModel3D;
+use rapier3d::geometry::SharedShape;
+use rapier3d::math::Pose3;
 // use noobwerkz_shared::serialized_model3d::*;
 use std::fs;
 use std::path::PathBuf;
 // use noobwerkz_shared::noise::*;
 // use noobwerkz_shared::serialized_model3d::SerializedMesh3D;
+use crate::user_data::*;
+use noobwerkz_proto::protobuf_schema::*;
 use noobwerkz_shared::shapes::*;
 use noobwerkz_skeletal_animation::animation_graph_definition::*;
-
-use crate::user_data::*;
+use prost::Message;
 
 // MODIFY ME!
 pub fn user_setup(
@@ -273,7 +278,6 @@ pub fn user_setup(
     let mut buildings_path = path.clone();
     buildings_path.push("building_models");
 
-    
     if !buildings_path.exists() {
         println!("Buildings path must exist");
     }
@@ -281,17 +285,66 @@ pub fn user_setup(
         println!("Building path must be a directory");
     }
 
-    for entry in fs::read_dir(buildings_path).unwrap() {
+    // TODO: Make this into a method somewhere in the client code
+    for entry in fs::read_dir(buildings_path.clone()).unwrap() {
         let building_piece_filepath = entry.unwrap().path();
-        println!("File name: {}", building_piece_filepath.clone().into_string().unwrap());
         if building_piece_filepath.extension().is_some() {
-            if building_piece_filepath.extension().unwrap() == "bin"
-            {
-                let _building_idx = u.asset_mgr.load_protobuf_3d_model_from_file(&building_piece_filepath, building_piece_filepath.file_stem().unwrap().to_str().unwrap(), &mut gfx_ctx.device, &mut gfx_ctx.queue, &gfx_ctx.debug_material, &gfx_ctx.texture_bind_group_layout).unwrap();
+            if building_piece_filepath.extension().unwrap() == "bin" {
+                let name = building_piece_filepath
+                    .file_prefix()
+                    .unwrap()
+                    .to_str()
+                    .unwrap()
+                    .to_owned();
+                let data = fs::read(&building_piece_filepath).unwrap();
+                let model_proto = SerializedModel3DProtobuf::decode(data.as_slice()).unwrap();
+                let building_piece_model_idx = u
+                    .asset_mgr
+                    .load_3d_model_from_protobuf(
+                        model_proto,
+                        &gfx_ctx.debug_material,
+                        &building_piece_filepath.parent().unwrap(),
+                        &mut gfx_ctx.device,
+                        &mut gfx_ctx.queue,
+                        &gfx_ctx.texture_bind_group_layout,
+                    )
+                    .unwrap();
+                let mut shapes = Vec::new();
+                let model_proto = SerializedModel3DProtobuf::decode(data.as_slice()).unwrap();
+                let serialized = SerializedModel3D::from_protobuf(model_proto).unwrap();
+                for (_i, v) in serialized.hulls.iter() {
+                    for m in v {
+                        let mut vertices = Vec::new();
+                        for p in m.positions.iter() {
+                            vertices.push(glam::Vec3::from_array(*p));
+                        }
+                        let mut indices = Vec::new();
+                        for i in m.indices.chunks(3) {
+                            indices.push([i[0], i[1], i[2]]);
+                        }
+
+                        let shared_shape = SharedShape::convex_hull(&vertices);
+                        match shared_shape {
+                            Some(val) => {
+                                shapes.push((Pose3::new(Vec3::splat(0.0), Vec3::splat(0.0)), val));
+                            }
+                            None => {
+                                // A degenerate mesh was found. Don't add it to the shared shapes...
+                            }
+                        }
+                    }
+                }
+
+                let shape = SharedShape::compound(shapes);
+                let building_piece_shape_idx = u.shapes.push(shape);
+                let building_piece_bluprint_index = Building3DPieceBlueprintIndex::new(u.building_piece_blueprints.len());
+                
+                u.building_piece_blueprints.push(Building3DPieceBlueprint {model_idx: building_piece_model_idx, hulls: building_piece_shape_idx });
+                u.building_pieces_by_name.insert(name.clone(), building_piece_bluprint_index);
+                u.building_pieces_names.insert(building_piece_bluprint_index, name.clone());
             }
         }
     }
-
 
     // let mut voxels = Vec::new();
     // voxels.push(glam::IVec3::new(0, 0, 0));

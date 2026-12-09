@@ -7,6 +7,7 @@ use clap::Parser;
 struct Args {
     pub input_dir: String,
     pub output_dir: String,
+    pub concavity_threshold: f32,
 }
 
 fn main() {
@@ -45,6 +46,7 @@ fn main() {
                 Command::new("noobwerkz-gltf2-converter")
                     .arg(input_filepath.clone().into_string().unwrap())
                     .arg(output_filepath.clone().into_string().unwrap())
+                    .arg(args.concavity_threshold.to_string())
                     .output()
                     .expect("process should execute successfully");
             }

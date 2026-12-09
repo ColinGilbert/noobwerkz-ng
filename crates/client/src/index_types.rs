@@ -83,3 +83,8 @@ safe_index::new! {
   InstanceIndex,
   map: Instances
 }
+
+safe_index::new! {
+  Building3DPieceBlueprintIndex,
+  map: Building3DPieceBlueprints,
+}

@@ -4,9 +4,13 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-image = "0.25.10"
 noobwerkz-client = { path = "../client" }
 noobwerkz-shared = { path = "../shared" }
 noobwerkz-skeletal-animation = { path = "../skeletal-animation" }
-quick-noise.workspace = true
+noobwerkz-proto = { path = "../proto" }
+quick-noise = { workspace = true }
+binary-greedy-meshing = { workspace = true }
+prost = { workspace = true }
+rapier3d = { workspace = true }
+image = "0.25.10"
 
