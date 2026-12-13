@@ -336,12 +336,10 @@ pub fn user_setup(
                 }
 
                 let shape = SharedShape::compound(shapes);
-                let building_piece_shape_idx = u.shapes.push(shape);
-                let building_piece_bluprint_index = Building3DPieceBlueprintIndex::new(u.building_piece_blueprints.len());
-                
-                u.building_piece_blueprints.push(Building3DPieceBlueprint {model_idx: building_piece_model_idx, hulls: building_piece_shape_idx });
-                u.building_pieces_by_name.insert(name.clone(), building_piece_bluprint_index);
-                u.building_pieces_names.insert(building_piece_bluprint_index, name.clone());
+                let building_piece_shape_idx = u.shapes.push(shape);                
+                let building_piece_blueprint_index = u.building_piece_blueprints.push(Building3DPieceBlueprint {model_idx: building_piece_model_idx, hulls: building_piece_shape_idx });
+                u.building_pieces_by_name.insert(name.clone(), building_piece_blueprint_index);
+                u.building_pieces_names.insert(building_piece_blueprint_index, name.clone());
             }
         }
     }

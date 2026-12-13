@@ -28,6 +28,7 @@ image = "0.25.10"
 num_cpus = "1.17.0"
 rand = "0.10.4"
 wasmtime = { version = "51.0", default-features = false, features = ["runtime"]}
+quick-xml = "0.42.0"
 coacd = { git = "https://github.com/ColinGilbert/CoACD-rs.git", branch = "main" }
 
 #landmark = { git = "https://www.github.com/ColinGilbert/recast-rs.git", branch = "main" }
